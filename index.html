@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>SKYBREAKER</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d12;font-family:system-ui,Segoe UI,Tahoma,sans-serif;color:#fff}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud>*{pointer-events:auto}
+#look{position:fixed;right:0;top:0;width:58%;height:100%;pointer-events:auto}
+#stick{position:fixed;left:3vw;bottom:8vh;width:28vh;height:28vh;border-radius:50%;background:radial-gradient(circle,#ffffff14,#ffffff26);border:.5vh solid #aeb6c4;box-shadow:inset 0 0 2vh #0008,0 .8vh 1.8vh #0008;pointer-events:auto}
+#knob{position:absolute;left:50%;top:50%;width:12vh;height:12vh;margin:-6vh 0 0 -6vh;border-radius:50%;background:radial-gradient(circle at 35% 28%,#8a93ab,#2a3040 70%);border:.4vh solid #dfe4ee;box-shadow:0 .6vh 1.2vh #000a}
+.btn{position:fixed;width:15vh;height:15vh;border-radius:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;line-height:1;border:.5vh solid #aeb6c4;background:radial-gradient(circle at 35% 28%,#58607a 0,#222736 45%,#0c0f16 100%);box-shadow:0 .8vh 1.8vh #000a,inset 0 .4vh .6vh #fff5,inset 0 -.8vh 1.2vh #0009,0 0 0 .3vh #0008}
+.btn svg{width:46%;height:46%;filter:drop-shadow(0 .3vh .3vh #000a)}
+.btn small{margin-top:.3vh;font-size:1.9vh;font-weight:700;letter-spacing:.1vh;text-shadow:0 0 .6vh #000,0 0 .6vh #000}
+.btn.on{transform:scale(.93);background:radial-gradient(circle at 35% 28%,#f3d27a 0,#a37f1b 60%,#4a3500 100%);border-color:#ffe28a}
+.btn.big{width:21vh;height:21vh;border-color:#f2c94c;box-shadow:0 .8vh 2vh #000b,0 0 2.4vh #f2c94c88,inset 0 .4vh .6vh #fff6,inset 0 -1vh 1.4vh #0009}
+#bPunch{right:2.5vw;bottom:3.5vh}
+#bUp{right:34.5vh;bottom:6.5vh}
+#bFly{right:30.1vh;bottom:21.9vh}
+#bLaser{right:18.2vh;bottom:32.6vh}
+#bSlam{right:4.5vh;bottom:35.5vh}
+#bGrab{right:52vh;bottom:6.5vh}
+#xp{position:fixed;left:50%;bottom:1.6vh;transform:translateX(-50%);width:30vw;height:2.4vh;border-radius:1.2vh;background:rgba(0,0,0,.6);border:.3vh solid #fff7;overflow:hidden;pointer-events:none}
+#xp i{display:block;height:100%;width:35%;background:linear-gradient(#ffd86b,#c18a14)}
+#xp span{position:absolute;inset:0;text-align:center;font-size:1.8vh;line-height:2.4vh;font-weight:700;text-shadow:0 0 .4vh #000}
+#top{position:fixed;left:2vh;top:2vh;display:flex;gap:1.5vh;align-items:center;pointer-events:none}
+.bar{width:30vh;height:2.6vh;border-radius:2vh;background:rgba(0,0,0,.55);border:2px solid #fff6;overflow:hidden}.bar i{display:block;height:100%;width:100%;transition:width .15s}
+#hp i{background:linear-gradient(#ff5d5d,#b81818)}#en i{background:linear-gradient(#5db7ff,#1860b8)}
+#bars{display:flex;flex-direction:column;gap:.8vh}
+#mission{position:fixed;top:2vh;left:50%;transform:translateX(-50%);background:rgba(10,12,18,.65);border:1px solid #ffd86b88;border-radius:1.2vh;padding:1vh 2.4vh;font-size:2.8vh;text-align:center;pointer-events:none;max-width:44vw}
+#mission b{color:#ffd86b}
+#pauseBtn{position:fixed;right:2vh;top:2vh;width:7vh;height:7vh;border-radius:1.4vh;background:rgba(0,0,0,.55);border:2px solid #fff8;color:#fff;font-size:3.6vh}
+#mini{position:fixed;right:11vh;top:2vh;width:16vh;height:16vh;border-radius:50%;border:2px solid #fff8;background:#0008;pointer-events:none}
+#center{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:6vh;font-weight:800;color:#ffd86b;text-shadow:0 0 12px #000;pointer-events:none}
+#rotate{position:fixed;inset:0;background:#0b0d12;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:4vw;text-align:center;gap:2vw}
+@media (orientation:portrait){#rotate{display:flex}}
+#menu,.screen{position:fixed;inset:0;z-index:20;display:none;background:radial-gradient(ellipse at 30% 40%,#2a3345,#0b0d12 70%)}
+.screen.show,#menu.show{display:flex}
+#loading{position:fixed;inset:0;z-index:40;background:#0b0d12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh}
+#loading h1{font-size:9vh;margin:0;letter-spacing:.6vh;background:linear-gradient(#fff,#9aa3b2);-webkit-background-clip:text;color:transparent}
+#lbar{width:40vh;height:1.4vh;border:2px solid #fff6;border-radius:1vh;overflow:hidden}#lbar i{display:block;height:100%;width:0;background:#d4af37}
+.menuL{flex:1;display:flex;flex-direction:column;justify-content:center;padding-left:8vw;gap:1.6vh}
+.menuL h1{font-size:12vh;margin:0 0 1vh;line-height:1;letter-spacing:.5vh;background:linear-gradient(#fff 20%,#8e97a6);-webkit-background-clip:text;color:transparent}
+.mb{width:42vh;padding:1.8vh 3vh;font-size:3.4vh;font-weight:700;border-radius:1.2vh;background:linear-gradient(#262c38,#14181f);border:2px solid #fff4;color:#fff;text-align:left;pointer-events:auto}
+.mb.gold{background:linear-gradient(#e9c14f,#9c7a1c);color:#14110a;border-color:#ffe28a}
+.menuR{flex:1;display:flex;align-items:center;justify-content:center}
+#heroPrev{width:55vh;height:70vh}
+.credit{position:fixed;bottom:2vh;left:0;right:0;text-align:center;font-size:2.2vh;opacity:.8;pointer-events:auto}
+.credit a{color:#ffd86b}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2vh;padding:4vh 8vw;align-content:center;width:100%}
+.lv{padding:3vh 1vh;border-radius:1.4vh;background:#1b212c;border:2px solid #fff3;text-align:center;font-size:3vh;pointer-events:auto}
+.lv.lock{opacity:.4}.lv small{display:block;font-size:2vh;opacity:.8;margin-top:.6vh}
+.pnl{margin:auto;background:#151a24;border:2px solid #ffd86b88;border-radius:2vh;padding:4vh 6vh;text-align:center;display:flex;flex-direction:column;gap:2vh;align-items:center;min-width:50vh}
+.pnl h2{margin:0;font-size:5vh;color:#ffd86b}.pnl p{margin:0;font-size:3vh}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="loading"><h1>SKYBREAKER</h1><div id="lbar"><i></i></div><div id="ltxt" style="opacity:.7">...</div></div>
+<div id="rotate"><div>لف الموبايل بالعرض<br>Rotate your phone to landscape</div></div>
+<div id="hud" style="display:none">
+ <div id="look"></div>
+ <div id="top"><div id="bars"><div class="bar" id="hp"><i></i></div><div class="bar" id="en"><i></i></div></div></div>
+ <div id="mission"></div><canvas id="mini" width="160" height="160"></canvas><button id="pauseBtn"><b>II</b></button>
+ <div id="center"></div>
+ <div id="xp"><i></i><span>Lv. 1 · 0 / 500 XP</span></div>
+ <div id="stick"><div id="knob"></div></div>
+ <button class="btn big" id="bPunch" data-btn="punch"><svg viewBox="0 0 24 24" width="55%" fill="#fff"><path d="M7 9a2 2 0 0 1 2-2h.5a2 2 0 0 1 3.5-.6 2 2 0 0 1 3.3 0A2 2 0 0 1 19 8v5a7 7 0 0 1-7 7h-1a5 5 0 0 1-4-2l-2-3a1.6 1.6 0 0 1 2.5-2L8 12z"/></svg><small>PUNCH</small></button>
+ <button class="btn" id="bFly" data-btn="fly"><svg viewBox="0 0 24 24" width="55%" fill="#fff"><path d="M12 2 4 20l8-4 8 4z"/></svg><small>FLY</small></button>
+ <button class="btn" id="bLaser" data-btn="laser"><svg viewBox="0 0 24 24" width="55%" fill="#ff7a3d"><path d="M12 2s6 5 6 11a6 6 0 0 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4 0-7 2-10z"/></svg><small>LASER</small></button>
+ <button class="btn" id="bSlam" data-btn="slam"><svg viewBox="0 0 24 24" width="55%" fill="#ffd86b"><path d="m12 1 3 7 7-2-4 6 5 4-7 0 1 7-5-5-5 5 1-7-7 0 5-4-4-6 7 2z"/></svg><small>SLAM</small></button>
+ <button class="btn" id="bGrab" data-btn="grab"><svg viewBox="0 0 24 24" width="55%" fill="#9fd2ff"><path d="M4 14h2l1-4h10l1 4h2v3h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4zM8 11l.8-2h6.4l.8 2z"/></svg><small>GRAB</small></button>
+<button class="btn" id="bUp" data-btn="up"><b style="font-size:5vh">↑</b><small>JUMP</small></button>
+</div>
+<div id="menu" class="screen"><div class="menuL"><h1>SKYBREAKER</h1>
+ <button class="mb gold" id="mPlay">▶ PLAY</button><button class="mb" id="mLevels">LEVELS</button><button class="mb" id="mSet">SETTINGS</button></div>
+ <div class="menuR"><canvas id="heroPrev"></canvas></div>
+ <div class="credit"><bdi>ادهم ياسر محمد</bdi> · <bdi>7adhm Studios</bdi> · <a id="wa" href="https://wa.me/201097399624" target="_blank">WhatsApp 01097399624</a></div></div>
+<div id="levels" class="screen"><div class="grid" id="lvGrid"></div><button class="mb" id="lvBack" style="position:fixed;left:3vh;top:3vh;width:auto">‹ BACK</button></div>
+<div id="settings" class="screen"><div class="pnl"><h2>SETTINGS</h2>
+ <button class="mb" id="sQ">Graphics: Auto</button><button class="mb" id="sS">Sound: On</button><button class="mb" id="sBack">‹ BACK</button></div></div>
+<div id="pause" class="screen"><div class="pnl"><h2>PAUSED</h2><button class="mb gold" id="pResume">RESUME</button><button class="mb" id="pRestart">RESTART</button><button class="mb" id="pMenu">MENU</button></div></div>
+<div id="end" class="screen"><div class="pnl"><h2 id="endT"></h2><p id="endP"></p><button class="mb gold" id="eNext">NEXT</button><button class="mb" id="eRetry">RETRY</button><button class="mb" id="eMenu">MENU</button></div></div>
+<script>window.onerror=function(m,s,l,c){document.body.insertAdjacentHTML("beforeend","<div style=\"position:fixed;z-index:99;left:10px;top:60px;color:#f66;font:18px monospace;background:#000;max-width:90vw\">"+m+" @"+l+":"+c+"</div>")}</script><script src="game.js"></script></body></html>
